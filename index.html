@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>尘土里的春苗，勉力生长 · 融媒体深度报道</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <style>
+    :root {
+      --paper: #F8F4EC;
+      --paper-deep: #EFE8DB;
+      --ink: #262422;
+      --ink-muted: #665E56;
+      --terracotta: #B5583F;
+      --terracotta-soft: #EBD8CE;
+      --ochre: #C8A27A;
+      --slate-cold: #5A6E75;
+    }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+    body {
+      font-family: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(181, 88, 63, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    .font-serif-cn {
+      font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+    }
+    .prose-body p {
+      font-family: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      font-size: 1.075rem;
+      line-height: 1.95;
+      color: #2B2825;
+      margin-bottom: 1.35rem;
+      text-align: justify;
+    }
+    .pull-quote {
+      position: relative;
+      background: linear-gradient(135deg, rgba(235, 216, 206, 0.42), rgba(248, 244, 236, 0.85));
+      border-left: 3px solid var(--terracotta);
+      padding: 1.5rem 1.75rem;
+      margin: 2.25rem 0;
+      border-radius: 0 0.75rem 0.75rem 0;
+      transition: transform 0.5s ease, opacity 0.6s ease;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* SVG Phone Sketch Stroke Animation */
+    .sketch-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sketch-active .sketch-path {
+      stroke-dashoffset: 0;
+    }
+    .sketch-icon {
+      opacity: 0;
+      transform: scale(0.85);
+      transform-origin: center;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .sketch-active .sketch-icon-1 { opacity: 1; transform: scale(1); transition-delay: 0.7s; }
+    .sketch-active .sketch-icon-2 { opacity: 1; transform: scale(1); transition-delay: 1.1s; }
+    .sketch-active .sketch-icon-3 { opacity: 1; transform: scale(1); transition-delay: 1.45s; }
+    .sketch-active .sketch-icon-4 { opacity: 1; transform: scale(1); transition-delay: 1.8s; }
+
+    /* Audio Waveform Bars */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: bottom;
+      transform: scaleY(0.35);
+      transition: transform 0.25s ease;
+    }
+    .audio-playing .wave-bar {
+      animation: wavePulse 0.9s ease-in-out infinite;
+    }
+    .chapter-badge {
+      letter-spacing: 0.14em;
+    }
+    /* Custom range slider for warmth experience */
+    input[type="range"].warmth-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #D98A4E 0%, #C8A27A 45%, #5A6E75 100%);
+      outline: none;
+    }
+    input[type="range"].warmth-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFDF9;
+      border: 3px solid #B5583F;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#EBD8CE] selection:text-[#262422]">
+
+  <!-- Fixed Top Navigation & Reading Progress -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-[#F8F4EC]/92 backdrop-blur-md border-b border-[#E3D9C8]">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="font-serif-cn font-bold text-sm sm:text-base text-[#262422] tracking-wide truncate">
+        尘土里的春苗，勉力生长
+      </a>
+      <nav class="hidden md:flex items-center gap-1 text-xs text-[#665E56]">
+        <a href="#intro" class="px-2.5 py-1.5 rounded-full hover:bg-[#EFE8DB] hover:text-[#B5583F] transition">导语</a>
+        <a href="#ch1" class="px-2.5 py-1.5 rounded-full hover:bg-[#EFE8DB] hover:text-[#B5583F] transition">01 分离</a>
+        <a href="#ch2" class="px-2.5 py-1.5 rounded-full hover:bg-[#EFE8DB] hover:text-[#B5583F] transition">02 两难</a>
+        <a href="#ch3" class="px-2.5 py-1.5 rounded-full hover:bg-[#EFE8DB] hover:text-[#B5583F] transition">03 融入</a>
+        <a href="#ch4" class="px-2.5 py-1.5 rounded-full hover:bg-[#EFE8DB] hover:text-[#B5583F] transition">04 伤疤</a>
+        <a href="#epilogue" class="px-2.5 py-1.5 rounded-full hover:bg-[#EFE8DB] hover:text-[#B5583F] transition">尾声</a>
+        <a href="#wall" class="px-2.5 py-1.5 rounded-full bg-[#B5583F]/10 text-[#B5583F] font-medium hover:bg-[#B5583F]/20 transition">留言墙</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <span id="progressLabel" class="text-xs font-mono text-[#665E56]">0%</span>
+        <button id="mobileMenuBtn" type="button" class="md:hidden px-2.5 py-1 text-xs rounded-lg border border-[#D4C6B0] text-[#262422]">目录</button>
+      </div>
+    </div>
+    <!-- Mobile Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden bg-[#F8F4EC] border-t border-[#E3D9C8] px-4 py-3">
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="#intro" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#EFE8DB]">导语</a>
+        <a href="#ch1" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#EFE8DB]">01 比起团聚，更熟悉分离</a>
+        <a href="#ch2" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#EFE8DB]">02 物质亲情难两全</a>
+        <a href="#ch3" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#EFE8DB]">03 难以融入的城市</a>
+        <a href="#ch4" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#EFE8DB]">04 隐形的伤疤</a>
+        <a href="#epilogue" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#EFE8DB]">尾声 无人托底的成长</a>
+        <a href="#wall" class="mobile-nav-link px-3 py-1.5 rounded-full bg-[#B5583F] text-white">匿名留言墙</a>
+      </div>
+    </div>
+    <div class="w-full h-0.5 bg-[#E6DDD0]">
+      <div id="progressBar" class="h-full bg-[#B5583F] transition-all duration-150" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="pt-28 pb-14 px-4 border-b border-[#E3D9C8]/80 bg-gradient-to-b from-[#F3ECE0] via-[#F8F4EC] to-[#F8F4EC]">
+    <div class="max-w-3xl mx-auto text-center">
+      <p class="text-xs tracking-[0.25em] uppercase text-[#B5583F] font-medium mb-4">深度非虚构 · 融媒体交互专题</p>
+      <h1 class="font-serif-cn text-3xl sm:text-5xl font-bold text-[#1F1D1B] leading-tight tracking-tight mb-5">
+        尘土里的春苗，勉力生长
+      </h1>
+      <p class="font-serif-cn text-base sm:text-lg text-[#5C544D] leading-relaxed max-w-2xl mx-auto mb-8">
+        一所生源日渐稀少的河南山区村小，一所完成历史使命的武汉民工子弟学校。<br class="hidden sm:inline" />
+        在 1.38 亿受人口流动影响的儿童身后，是三十年城乡迁徙里最隐秘的成长账。
+      </p>
+
+      <!-- Interactive Opening Hook: SVG Hand-Drawn Phone on Exam Scratch Paper -->
+      <div class="max-w-md mx-auto bg-[#FFFDF9] border border-[#DDD2C0] rounded-2xl p-5 shadow-sm text-left">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-[#665E56]">开篇场景交互 · 小祥在考场草稿纸上画的手机</span>
+          <button id="replaySketchBtn" type="button" class="text-xs px-2.5 py-1 rounded-full bg-[#EFE8DB] hover:bg-[#EBD8CE] text-[#B5583F] transition font-medium">
+            重播手绘
+          </button>
+        </div>
+        <div id="phoneSketchWrap" class="sketch-active bg-[#FAF6EE] border border-dashed border-[#CBBCA5] rounded-xl p-4 flex flex-col sm:flex-row items-center gap-5">
+          <svg viewBox="0 0 130 210" class="w-28 h-44 shrink-0" aria-label="考场草稿纸上的手绘智能手机">
+            <!-- Phone outer frame -->
+            <rect class="sketch-path" x="15" y="10" width="100" height="190" rx="16" fill="none" stroke="#3D3833" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Screen inner frame -->
+            <rect class="sketch-path" x="23" y="26" width="84" height="154" rx="6" fill="#FFFDF9" stroke="#665E56" stroke-width="1.3" />
+            <!-- Speaker & home bar -->
+            <line class="sketch-path" x1="52" y1="18" x2="78" y2="18" stroke="#665E56" stroke-width="2" stroke-linecap="round" />
+            <line class="sketch-path" x1="50" y1="190" x2="80" y2="190" stroke="#665E56" stroke-width="2.4" stroke-linecap="round" />
+            <!-- Status bar: Signal & Wi-Fi -->
+            <g class="sketch-icon sketch-icon-1" stroke="#3D3833" fill="none" stroke-width="1.5" stroke-linecap="round">
+              <line x1="30" y1="39" x2="30" y2="36" />
+              <line x1="34" y1="39" x2="34" y2="34" />
+              <line x1="38" y1="39" x2="38" y2="32" />
+              <path d="M88 36 Q93 31 98 36" />
+              <path d="M90 38 Q93 35 96 38" />
+              <circle cx="93" cy="40" r="0.9" fill="#3D3833" />
+            </g>
+            <!-- Clock -->
+            <text class="sketch-icon sketch-icon-2" x="65" y="66" text-anchor="middle" font-size="14" fill="#3D3833" font-family="monospace">09:42</text>
+            <!-- App Icons Row: Douyin & Xiaohongshu -->
+            <g class="sketch-icon sketch-icon-3">
+              <rect x="33" y="92" width="26" height="26" rx="6" fill="#262422" />
+              <text x="46" y="109" text-anchor="middle" font-size="12" fill="#F8F4EC" font-weight="bold">♪</text>
+              <text x="46" y="130" text-anchor="middle" font-size="8" fill="#665E56">抖音</text>
+            </g>
+            <g class="sketch-icon sketch-icon-4">
+              <rect x="71" y="92" width="26" height="26" rx="6" fill="#B5583F" />
+              <text x="84" y="108" text-anchor="middle" font-size="8.5" fill="#FFFDF9" font-weight="bold">小红书</text>
+              <text x="84" y="130" text-anchor="middle" font-size="8" fill="#665E56">小红书</text>
+            </g>
+            <!-- Score stamp -->
+            <g class="sketch-icon sketch-icon-4">
+              <circle cx="88" cy="158" r="14" fill="none" stroke="#B5583F" stroke-width="1.4" stroke-dasharray="3 2" />
+              <text x="88" y="162" text-anchor="middle" font-size="11" fill="#B5583F" font-weight="bold">86分</text>
+            </g>
+          </svg>
+          <div class="text-xs sm:text-sm text-[#4A433C] leading-relaxed space-y-2">
+            <p class="font-serif-cn italic text-[#262422]">“纸上是一部智能手机，画得惟妙惟肖，顶部的 Wi-Fi 格、信号标识，屏幕上的抖音和小红书图标，位置和样式都与真手机别无二致。”</p>
+            <p class="text-xs text-[#665E56]">—— 河南南阳西峡县 · 花园关小学四年级考场</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Article Container -->
+  <main class="max-w-3xl mx-auto px-5 sm:px-6 py-12">
+
+    <!-- Intro -->
+    <article id="intro" class="prose-body">
+      <p>考试结束的铃声还没响，四年级的小祥（化名）已经写完了卷子。他没有按王校长的要求从头检查，而是低着头在草稿纸上画起画来。</p>
+      <p>王校长巡场时发现了异样，悄声走近，从手忙脚乱藏画的小祥手里抽走了那张纸。纸上是一部智能手机，画得惟妙惟肖，顶部的Wi-Fi格、信号标识，屏幕上的抖音和小红书图标，位置和样式都与真手机别无二致。王校长收走了画，没有当场批评，只留下一句“等成绩出来再跟你算账”。</p>
+      <p>卷子判下来，小祥考了八十六分，比王校长预估的六七十分高出一截。“考得比平常都好，”王校长说起这事仍觉好笑，“搞得我哭笑不得。”</p>
+      <p>小祥所在的花园关小学位于河南南阳市西峡县，是一所典型的山区村小。全校只有五个年级，每个年级一个班，每班十来个孩子，七位老师包揽了所有课程。在这些孩子里，至少一半人的父母常年在外谋生，散落在郑州、广东，甚至远在西藏和青海。</p>
+      <p>在离西峡县约四百七十公里外的武汉，去年九月，春苗学校正式关停了小学部。这是一所创办于1995年的农民工子弟学校，三十年间，它曾为四万余名进城务工人员子女提供过基础教育，2003年增设初中部后，在校生一度多达三千人。如今，喧闹的校园彻底安静了下来，只剩下一个幼儿园，由创办人陈瑛的儿子管理。</p>
+      <p>一所生源日渐稀少的河南村小，一所完成了历史使命的民工子弟学校，勾勒出中国城乡人口大迁徙下流动儿童的成长缩影。国家统计局与联合国儿童基金会等机构基于第七次全国人口普查发布的《2020年中国儿童人口状况：事实与数据》显示，全国0至17周岁受人口流动影响的儿童合计达1.38亿人，占中国儿童总人口的46.4%。其中，随父母迁居异地的流动儿童有7109万人，留在原籍的留守儿童6693万人中，农村留守儿童占了4177万人。</p>
+
+      <!-- Embedded Watercolor Infographic 1 -->
+      <figure class="my-8 reveal">
+        <img src="images/01_children_data.jpg" alt="近半数中国儿童受人口流动影响数据图" class="lightbox-trigger w-full max-w-md mx-auto block h-auto rounded-xl border border-[#DFD5C3] shadow-sm cursor-zoom-in" />
+        <figcaption class="text-center text-xs text-[#665E56] mt-2.5">全国流动与留守儿童构成示意图（点击图片可放大）</figcaption>
+      </figure>
+
+      <!-- Interactive Migration Map (D3 + TopoJSON) -->
+      <section class="my-10 bg-[#FFFDF9] border border-[#DDD2C0] rounded-2xl p-5 sm:p-6 shadow-sm reveal">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-[#B5583F] font-semibold">交互地理叙事 · 迁徙坐标系</span>
+            <h2 class="font-serif-cn text-lg sm:text-xl font-bold text-[#1F1D1B] mt-0.5">从伏牛山南麓到长崎：四个孩子的流动轨迹</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="mapRouteButtons">
+            <button type="button" data-route="all" class="map-route-btn px-3 py-1 rounded-full text-xs font-medium bg-[#B5583F] text-white transition">全览</button>
+            <button type="button" data-route="xiaoxiang" class="map-route-btn px-3 py-1 rounded-full text-xs font-medium bg-[#EFE8DB] text-[#4A433C] hover:bg-[#EBD8CE] transition">小祥</button>
+            <button type="button" data-route="xiaoman" class="map-route-btn px-3 py-1 rounded-full text-xs font-medium bg-[#EFE8DB] text-[#4A433C] hover:bg-[#EBD8CE] transition">小满</button>
+            <button type="button" data-route="zhanghe" class="map-route-btn px-3 py-1 rounded-full text-xs font-medium bg-[#EFE8DB] text-[#4A433C] hover:bg-[#EBD8CE] transition">张禾</button>
+          </div>
+        </div>
+        <div class="relative w-full h-72 sm:h-80 bg-[#F4EEE2] rounded-xl border border-[#E5DAC8] overflow-hidden">
+          <div id="mapLoading" class="absolute inset-0 flex items-center justify-center text-xs text-[#665E56]">正在加载东亚地理矢量底图…</div>
+          <svg id="migrationMap" class="w-full h-full"></svg>
+        </div>
+        <div id="mapStoryCard" class="mt-4 p-3.5 rounded-xl bg-[#F8F4EC] border border-[#E6DDD0] text-xs sm:text-sm text-[#3F3934] leading-relaxed">
+          点击上方人物标签或地图坐标点，查看小祥（西峡 ↔ 西藏）、小满（湖北阳新 → 武汉）与张禾（天津 → 江西 → 天津 → 长崎）跨越千里的生活轨迹。
+        </div>
+      </section>
+
+      <!-- Pull Quote 1 -->
+      <blockquote class="pull-quote reveal">
+        <p class="!mb-0 font-serif-cn text-base sm:text-lg text-[#262422] font-medium leading-relaxed">
+          这群数量庞大的孩子，承担着社会高速发展的隐秘代价。当超过三亿农民工在城乡之间奔波，他们身后的下一代，无论是留在故乡的田野边，还是跟着父母挤进城市的出租屋，都在情感缺失、孤独与早熟里勉力生长。
+        </p>
+      </blockquote>
+    </article>
+
+    <!-- Chapter 01 -->
+    <section id="ch1" class="pt-12 prose-body">
+      <div class="text-center mb-9">
+        <span class="chapter-badge text-xs font-bold text-[#B5583F] block mb-1">01.</span>
+        <h2 class="font-serif-cn text-2xl sm:text-3xl font-bold text-[#1F1D1B]">比起团聚，更熟悉分离</h2>
+      </div>
+
+      <p>在河南和湖北的村镇，因为种地难以维持生计，村民外出打工并不是什么新鲜事。国家统计局发布的《2025年农民工监测调查报告》显示，2025年全国农民工总量达到30115万人，首次突破三亿大关，其中外出农民工18006万人，跨省流动6765万人，占农民工总量的22.5%。数字背后，是父母与孩子以年为单位的分离。</p>
+      <p>小祥的父亲就是这6765万跨省谋生者中的一个。没有特殊情况，他一年只在过年时回来一次，平时待在千里之外的西藏，一座海拔四千多米的工厂里。</p>
+
+      <figure class="my-8 reveal">
+        <img src="images/02_migrant_workers.jpg" alt="2025年全国农民工总量示意图" class="lightbox-trigger w-full max-w-md mx-auto block h-auto rounded-xl border border-[#DFD5C3] shadow-sm cursor-zoom-in" />
+        <figcaption class="text-center text-xs text-[#665E56] mt-2.5">2025年全国农民工总量示意图</figcaption>
+      </figure>
+
+      <p>对留守在家的孩子来说，等待与送别是童年最熟悉的节律。腊月二十几，离过年只剩几天，小祥会跟着爷爷奶奶坐班车去县城火车站接父母。守在出站口时，他心里“高兴又害怕”，高兴的是终于能见到爸妈，害怕的是他们开口就问期末成绩。过年的那一个月转瞬即逝，他们一起放鞭炮，去家附近的水坝捉蚯蚓、钓鱼。“有天我钓上来一条比我爸还大的鲫鱼，”小祥开玩笑说，“不过那一下午，一共只钓上来两条大白鲫。”</p>
+      <p>正月刚过，二月里父母又将离乡打工。他们走的时候，小祥已经在学校上课了。没有送别，也没有拥抱，等他放学回家，屋子里又恢复了往日的冷清。</p>
+
+      <figure class="my-8 reveal">
+        <img src="images/03_xiaoxiang_leaving.jpg" alt="小祥在上学时父母已经离乡" class="lightbox-trigger w-full h-auto rounded-xl border border-[#DFD5C3] shadow-sm cursor-zoom-in" />
+        <figcaption class="text-center text-xs text-[#665E56] mt-2.5">小祥在上学时，父母已经离乡</figcaption>
+      </figure>
+
+      <p>同班的小琪比小祥更早习惯了这种缺席。每年过生日，爷爷奶奶都会给他买蛋糕，或者带他去外面吃碗面，但他从未吃过爸爸妈妈买的生日蛋糕，生日礼物则是“爸爸妈妈回家时才有概率会有”。</p>
+      <p>隔着万水千山，电话成了维系亲情的主要纽带，却往往照见彼此的陌生。父母有空时会给小琪打电话，聊的来回就是工作忙不忙、攒了多少钱、考试考得怎么样。“但他们并不了解我们的生活。”小琪说。</p>
+      <p>在离花园关不远的木家垭小学，当我们问起孩子们和父母打电话平时聊什么，几个孩子顿时陷入沉默。一个小男孩的爸爸在上海开半挂车，问他平时会不会想爸爸，他小声说“会想”，可紧接着问想爸爸的时候会不会打电话，他摇了摇头，说“不会”。</p>
+
+      <!-- Audio Quote Card 1 -->
+      <div class="audio-card my-7 bg-[#FFFDF9] border border-[#DDD2C0] rounded-xl p-4 shadow-sm reveal" data-audio-id="mujiaya" data-duration="14">
+        <div class="flex items-center gap-3.5">
+          <button type="button" class="audio-play-btn w-10 h-10 rounded-full bg-[#B5583F] text-white flex items-center justify-center shrink-0 hover:bg-[#9C4933] transition" aria-label="播放木家垭小学原声模块演示">
+            <span class="play-icon text-sm ml-0.5">▶</span>
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#262422] truncate">现场原声切片 · 河南木家垭村小（电话里的沉默）</span>
+              <span class="audio-time text-[11px] font-mono text-[#665E56] shrink-0">00:00 / 00:14</span>
+            </div>
+            <p class="!mb-1.5 !mt-1 !text-xs !leading-normal text-[#665E56]">“平时会不会想爸爸？”“会想。”“想的时候会打电话吗？”“不会。”</p>
+            <div class="flex items-end gap-1 h-5">
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-full" style="animation-delay:0.0s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-3/4" style="animation-delay:0.1s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-1/2" style="animation-delay:0.2s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-full" style="animation-delay:0.3s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-2/3" style="animation-delay:0.4s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/40 rounded-full h-1/3" style="animation-delay:0.5s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/40 rounded-full h-1/4" style="animation-delay:0.6s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/40 rounded-full h-1/4" style="animation-delay:0.7s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-3/5" style="animation-delay:0.8s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-4/5" style="animation-delay:0.25s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-1/2" style="animation-delay:0.45s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-3/4" style="animation-delay:0.65s"></span>
+              <div class="flex-1 h-1.5 bg-[#EFE8DB] rounded-full overflow-hidden self-center ml-2">
+                <div class="audio-progress h-full bg-[#B5583F] w-0 transition-all duration-200"></div>
+              </div>
+            </div>
+            <span class="block text-[10px] text-[#8D8277] mt-1">融媒体音频组件演示（Web Audio 氛围音模拟 · 正式上线时替换原始录音剪辑）</span>
+          </div>
+        </div>
+      </div>
+
+      <blockquote class="pull-quote reveal">
+        <p class="!mb-0 font-serif-cn text-base sm:text-lg text-[#262422] font-medium leading-relaxed">
+          对他们来说，想念是一种太过奢侈的情感体验。长期的分离让亲密关系来不及建立，这些孩子在没有充分准备的情况下，就不得不直面成人的责任与压力，在祖辈身边过早地成人化。这意味着，他们提前失去了许多纯粹的、无知的快乐。
+        </p>
+      </blockquote>
+
+      <p>小祥的家离学校一里地左右，每天早上六点起床，晚上九点多睡觉，放学写作业遇到不会的题，家里没人辅导，只能自己想。西峡是中国香菇之乡，满山坡都是菇棚，一年级时小祥就跟着爷爷奶奶钻进菇棚，学会了怎么捏住菇柄、转一下再掰下来。暑假被接去西藏爸爸工作的工厂，小祥就跟着大人抬板子、送货、拖地、扫厕所。木家垭小学那对三年级的姐弟，周末在家扫地、刷碗、烧锅，拿剪子剪香菇头，年纪最小的弟弟已经能自己烧水煮面条、熬小米粥。</p>
+      <p>小琪有个一岁多的妹妹被父母带在身边照看，过完年跟着走，过年时再回来。可小琪没有表现出心理不平衡。他说，妹妹没有爸爸妈妈的话，在老家容易吃苦。他皱着眉头想了几秒，又认真补了一句，“如果妹妹在我们这儿，容易被我奶摔到地上，因为我奶手没劲。”</p>
+      <p>在没有父母陪伴、缺少教育资源和娱乐设施的乡村，童年往往是单调而孤独的。花园关的王校长说，爷爷奶奶大多只能管孩子吃喝，不懂怎么管学习。有些家长给孩子买了平板或手机，写完作业后，屏幕成了孩子们躲避孤独最方便的洞穴。</p>
+      <p>在官方口径里，像小祥和小琪这样留在户籍地的孩子被称为农村留守儿童，而跟随父母进城读书的则被称为随迁子女。然而，进城并不意味着团圆，即便同在一个屋檐下，陪伴依然可能缺席。</p>
+      <p>六岁那年，小满随父母从湖北阳新来到武汉，父亲做油漆工，母亲做保姆。一家人生活在城里，日子却并不安稳。小满读一年级时，家里就频频爆发争吵。“我爸妈经常为了一点小事就吵架、砸东西，场面很吓人。过了好几天，我妈就突然走了。”父母离异后，小满和哥哥跟着父亲生活，母亲后来改嫁，有了新的家庭。</p>
+      <p>刚与母亲分离的那阵子，小满放学独自走回家，常常一个人在屋里哭。如今她几个月才见母亲一次，每天在手机上说的话不超过十句，“感觉我跟我妈关系变淡了，现在见到她都不知道说什么”。上初中后，父亲忙于干活，买菜炒菜、洗碗拖地的家务全落在了小满身上。她问过父亲为什么不让哥哥做，父亲只说，“女孩子炒菜是应该的，长大还要嫁人。”</p>
+
+      <blockquote class="pull-quote reveal">
+        <p class="!mb-0 font-serif-cn text-base sm:text-lg text-[#262422] font-medium leading-relaxed">
+          留守的孩童在乡里习惯了告别，随迁的少女在城市里学着操持家务，他们都在父辈为生计奔忙的阴影下，提前结束了无忧无虑的童年时光。
+        </p>
+      </blockquote>
+    </section>
+
+    <!-- Chapter 02 -->
+    <section id="ch2" class="pt-12 prose-body">
+      <div class="text-center mb-9">
+        <span class="chapter-badge text-xs font-bold text-[#B5583F] block mb-1">02.</span>
+        <h2 class="font-serif-cn text-2xl sm:text-3xl font-bold text-[#1F1D1B]">物质亲情难两全</h2>
+      </div>
+
+      <p>把孩子留在老家，还是带进城里，似乎是一道关于亲情的选择题，但对于农民工父母来说，它首先是一道残酷的生存算术题。</p>
+      <p>关于农村孩子进城读书的问题，政策其实很早就向他们敞开了大门。2001年起，以流入地政府为主、以公办学校为主的“两为主”原则，成为随迁子女入学的基本口径。2006年修订的《义务教育法》也明确要求，父母在非户籍地工作或居住的，当地政府应当为其子女提供平等接受义务教育的条件。</p>
+      <p>可真正拦住他们的，是制度之外的隐性门槛。高昂的生活成本、抽不开身的工作、进退两难的学籍流转，每一项都沉重无比。</p>
+
+      <!-- Interactive Choice Card: Stay vs Migrate Survival Ledger -->
+      <div class="my-8 bg-[#FFFDF9] border border-[#DDD2C0] rounded-2xl p-5 sm:p-6 shadow-sm reveal">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-[#B5583F] font-semibold">交互算账卡 · 父辈的两难选择题</span>
+            <h3 class="font-serif-cn text-lg font-bold text-[#1F1D1B]">如果你是一位在武汉打工的父母，怎么选？</h3>
+          </div>
+          <div class="inline-flex rounded-full bg-[#EFE8DB] p-1 self-start">
+            <button type="button" id="choiceStayBtn" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#B5583F] text-white transition">留在老家</button>
+            <button type="button" id="choiceCityBtn" class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#5C544D] hover:text-[#262422] transition">带进武汉</button>
+          </div>
+        </div>
+        <div id="choicePanel" class="grid sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <p>来自湖北孝感的王阿姨在武汉打工多年，一双儿女都是爷爷奶奶在老家带大的。“在武汉读不起书哦，”她算起账来十分实在，“老家读书不贵，在这里读书就有点贵。在这边你就不能比别人差，吃的喝的穿的都要跟人家比。”</p>
+      <p>聊起一年见不了几面的孩子，王阿姨觉得没什么不亲，平时靠电话联系着。在她的观念里，出门打工恰恰是为了孩子的前程。“现在这么辛苦也是为了小孩。不打工不行，总比在老家种田好。种田哪能存到钱？只够吃饭，看病买药的钱都没有。”说到这里，她的声音不自觉大了几分。</p>
+
+      <!-- Audio Quote Card 2 -->
+      <div class="audio-card my-7 bg-[#FFFDF9] border border-[#DDD2C0] rounded-xl p-4 shadow-sm reveal" data-audio-id="guocikou" data-duration="18">
+        <div class="flex items-center gap-3.5">
+          <button type="button" class="audio-play-btn w-10 h-10 rounded-full bg-[#B5583F] text-white flex items-center justify-center shrink-0 hover:bg-[#9C4933] transition" aria-label="播放郭茨口劳务市场原声演示">
+            <span class="play-icon text-sm ml-0.5">▶</span>
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#262422] truncate">现场原声切片 · 汉阳郭茨口劳务市场（孝感王阿姨）</span>
+              <span class="audio-time text-[11px] font-mono text-[#665E56] shrink-0">00:00 / 00:18</span>
+            </div>
+            <p class="!mb-1.5 !mt-1 !text-xs !leading-normal text-[#665E56]">“不打工不行，总比在老家种田好。种田哪能存到钱？只够吃饭，看病买药的钱都没有。”</p>
+            <div class="flex items-end gap-1 h-5">
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-2/3" style="animation-delay:0.05s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-full" style="animation-delay:0.15s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-4/5" style="animation-delay:0.25s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-3/5" style="animation-delay:0.35s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-full" style="animation-delay:0.45s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-3/4" style="animation-delay:0.55s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-1/2" style="animation-delay:0.65s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-full" style="animation-delay:0.75s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-2/3" style="animation-delay:0.2s"></span>
+              <span class="wave-bar w-1 bg-[#B5583F]/75 rounded-full h-4/5" style="animation-delay:0.4s"></span>
+              <div class="flex-1 h-1.5 bg-[#EFE8DB] rounded-full overflow-hidden self-center ml-2">
+                <div class="audio-progress h-full bg-[#B5583F] w-0 transition-all duration-200"></div>
+              </div>
+            </div>
+            <span class="block text-[10px] text-[#8D8277] mt-1">融媒体音频组件演示（含凌晨街头氛围模拟 · 正式上线时替换现场录音）</span>
+          </div>
+        </div>
+      </div>
+
+      <p>56岁的仙桃张阿姨曾试图在打工与陪读之间寻找折中的办法。儿子两三岁时，她跟着丈夫去河南卖眼镜，因公婆年迈不放心，便把孩子托付给娘家母亲。那几年她每隔两三个月回一次家，一来当时计划生育“双查”管得严，必须本人回去检查节育环和怀孕情况，二来孩子实在想她，“一回来，那样喜”。</p>
+      <p>等到儿子要上一年级，张阿姨看着年幼的孩子心里发酸，觉得“娃丢在家不得造孽”，咬牙回了老家种地、陪读。儿子读到初三，说“读不进去了、跟不上了”，执意辍学。后来跟着父母在武汉干了两年，嫌工资低、又受不了催婚唠叨，孤身去了广州。</p>
+      <p>虽然母亲守在身边，父亲的长期缺位还是埋下了亲子关系的裂痕。如今儿子三十多岁，不愿结婚，平时只给母亲打电话，直言“和他爸没有感情”。张阿姨满是无奈。丈夫常年在武汉做瓦工，回家次数少，脾气又急，“小时候老打他、说他”，问起原因总是一句“都是为他好”。早年放暑假时，张阿姨特意带儿子去武汉的工地看父亲干活，“让他看看爸爸怎么挣的辛苦钱”，想借此缓和父子关系，终究没有奏效。</p>
+      <p>55岁的孝感陈师傅育有一儿一女，都在老家考上了本科，如今女儿在武汉光谷上班，儿子在长沙做计算机相关工作。在外人看来，农村孩子读出大学、在大城市落了脚，父母总算熬出了头。可谈起近况，陈师傅眉头紧锁，“去年还好点，活多一些，就是今年真正难，日子不好过。”</p>
+      <p>女儿的月薪从一万多降到了八千，儿子嫌七八千的工资少不想干，陈师傅劝他，“不上班跟我去打工，一天二百六十块”，儿子又不肯。更压在他心头的是两个孩子的婚事，27岁的女儿和25岁的儿子都还没成家。“我儿子要我给他买房子，说把房子给他买了，谈朋友是他的事。”为了给儿子凑首付，每天凌晨四点半，陈师傅依然准时出现在郭茨口等活。</p>
+
+      <blockquote class="pull-quote reveal">
+        <p class="!mb-0 font-serif-cn text-base sm:text-lg text-[#262422] font-medium leading-relaxed">
+          农民工们拼尽全力想给孩子换一个好的未来，却实在顾不上情感层面的亏欠。
+        </p>
+      </blockquote>
+    </section>
+
+    <!-- Chapter 03 -->
+    <section id="ch3" class="pt-12 prose-body">
+      <div class="text-center mb-9">
+        <span class="chapter-badge text-xs font-bold text-[#B5583F] block mb-1">03.</span>
+        <h2 class="font-serif-cn text-2xl sm:text-3xl font-bold text-[#1F1D1B]">难以融入的城市</h2>
+      </div>
+
+      <p>农民工们背井离乡用体力换取生计，城市也在缓慢地重塑着接纳他们子女的方式，却没有完全改善这群孩子所处的边缘位置。</p>
+      <p>上世纪九十年代，数万名农民工子女随父母涌入武汉，彼时公办学校受限于户籍与学位，无力大规模接收，高昂的借读费将许多外地孩子挡在校门之外。1995年，原本在武汉新洲当民办教师的陈瑛刚刚40岁。亲眼目睹许多民工孩子因交不起借读费而失学，她在汉口复兴二村租下6间民房，在门口立起一块牌子：不收借读费，春苗学校就此诞生。</p>
+      <p>“都是农民工的孩子，都很有困难，”陈瑛感慨，“还有些孩子连借读费一分钱都交不起。”像春苗这样专门接收农民工子女的民办学校，被称为“简易学校”，它们以极低的门槛为孩子们提供了一张书桌，又因缺乏资助而条件简陋。在特定的历史阶段，简易学校解决了众多农民工子女上学难问题，对实现全民义务教育发挥了重要补充作用。</p>
+      <p>从6间民房起步，春苗学校在2003年增设初中部，巅峰时在校生达3000人，三十年间先后托举了4万余名农民工子女。但潮水终有退去的一天。2023年小满从春苗毕业时，六年级全班只剩下19个人，五年级16人，四年级更是只有4个孩子。她还记得一年级刚入学时的热闹，“小小的操场上到处都是人，走一步都是人。可是走着走着，人就越来越少了。”</p>
+      <p>去年九月，因招生困难，春苗学校小学部正式关停。“整个武汉市就是这一个（农民工子弟学校），都关了。”</p>
+      <p>教育部2025年9月发布的数据显示，“十四五”时期，在公办学校和享受政府补助学校就读的随迁子女比例已经超过97%。公办教育体系变得有能力兜底，简易学校完成了历史使命，随迁子女终于得以和本地孩子坐在同一间教室。</p>
+
+      <figure class="my-8 reveal">
+        <img src="images/04_chunmiao_timeline.jpg" alt="春苗学校三十年变迁示意图" class="lightbox-trigger w-full max-w-md mx-auto block h-auto rounded-xl border border-[#DFD5C3] shadow-sm cursor-zoom-in" />
+        <figcaption class="text-center text-xs text-[#665E56] mt-2.5">春苗学校三十年变迁示意图（点击可放大查看细节）</figcaption>
+      </figure>
+
+      <p>小学毕业后，小满被分流进了公办的武汉市第三十六中学。上了初三，早年时缺乏家庭监督和学习习惯的弊端集中爆发。如今小满成绩排在后面，自嘲是“学渣”，打算中考考个三百分，去读一所教做蛋糕的技术学校，将来留在武汉开一家蛋糕店。“技术学校好像不要分数，只要学费就行了。”小满说。</p>
+      <p>现在的小满最想回到一年级。“因为我现在就算好好学习，成绩也跟不上。我现在想学，但我学不进去，我根本听不懂。我小时候爸爸妈妈工作忙，也不监督我学习，我以为长大了就什么都懂了，什么都会了。”</p>
+      <p>等九年后她终于明白学习的意义，那扇门已经悄然合上了一半。</p>
+      <p>聊起日常时，小满语调轻松，说感觉自己和武汉本地小孩没什么不一样，“该吃吃该喝喝”。可被问到觉得自己是哪里人，她先脱口而出“我感觉我就是武汉的”，紧接着又迟疑着改口，“我不知道我是哪边人。”</p>
+      <p>老家的方言她听得懂，却已经不会讲，多年不回阳新，和从前的小伙伴早已断了联系。但在记忆里，故乡与城市的距离依然清晰。“在老家的时候，那山头的人我全认识，跑下去有很多小伙伴陪我玩。在武汉，需要自己交朋友。”刚来武汉时，她常常一个人坐着发呆，觉得没人愿意理自己，直到遇见同样来自外地的小菲主动找她玩，两人慢慢成了好朋友，“因为她爱笑，我那时候不爱笑，她把我逗笑了。”</p>
+    </section>
+
+    <!-- Chapter 04 -->
+    <section id="ch4" class="pt-12 prose-body">
+      <div class="text-center mb-9">
+        <span class="chapter-badge text-xs font-bold text-[#B5583F] block mb-1">04.</span>
+        <h2 class="font-serif-cn text-2xl sm:text-3xl font-bold text-[#1F1D1B]">隐形的伤疤</h2>
+      </div>
+
+      <p>随着城乡经济发展和公共服务补齐，留守与流动儿童的基本物质条件正在改善，却无法填补他们心中的空缺。“外人可能觉得他们比较可怜，但实际上，物质方面现在不一定是最主要的问题，主要还是心理方面，不要让学生产生自卑心理。”木家垭小学的谢老师说道。</p>
+
+      <blockquote class="pull-quote reveal">
+        <p class="!mb-0 font-serif-cn text-base sm:text-lg text-[#262422] font-medium leading-relaxed">
+          父母陪伴的缺位、过早直面的阶层落差，以及长期习得的自我压抑，并不会随着温饱的解决而自然消失。有时，它们会在孩子长大成年、走入更广阔的世界后，才以更尖锐的方式浮出水面。
+        </p>
+      </blockquote>
+
+      <p>晚上十点，声音从日本长崎顺着网络传过来，23岁的张禾语气有些激动。</p>
+      <p>“你怎么洗得干净？一件棉袄，你要穿一个冬天，天天穿。你洗了，你还有别的衣服可以穿吗？你想买新的，那不是又得花钱？你觉得我妈会愿意买吗？她会说她都没给自己买一件衣服。你别说，我的衣服算是买得最多的了，就这样我都不能保持一个体面。”</p>
+
+      <!-- Audio Quote Card 3 -->
+      <div class="audio-card my-7 bg-[#FFFDF9] border border-[#DDD2C0] rounded-xl p-4 shadow-sm reveal" data-audio-id="nagasaki" data-duration="16">
+        <div class="flex items-center gap-3.5">
+          <button type="button" class="audio-play-btn w-10 h-10 rounded-full bg-[#5A6E75] text-white flex items-center justify-center shrink-0 hover:bg-[#47595F] transition" aria-label="播放长崎深夜连线原声演示">
+            <span class="play-icon text-sm ml-0.5">▶</span>
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#262422] truncate">越洋连线切片 · 日本长崎 22:00（张禾 · 建议变声处理）</span>
+              <span class="audio-time text-[11px] font-mono text-[#665E56] shrink-0">00:00 / 00:16</span>
+            </div>
+            <p class="!mb-1.5 !mt-1 !text-xs !leading-normal text-[#665E56]">“然后我就天天一个人待在家里，钱也很奢侈，爱也很奢侈。”</p>
+            <div class="flex items-end gap-1 h-5">
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-1/2" style="animation-delay:0.0s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-4/5" style="animation-delay:0.15s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-full" style="animation-delay:0.3s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-3/5" style="animation-delay:0.45s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-2/3" style="animation-delay:0.6s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-1/3" style="animation-delay:0.75s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-3/4" style="animation-delay:0.2s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-full" style="animation-delay:0.35s"></span>
+              <span class="wave-bar w-1 bg-[#5A6E75]/75 rounded-full h-1/2" style="animation-delay:0.5s"></span>
+              <div class="flex-1 h-1.5 bg-[#EFE8DB] rounded-full overflow-hidden self-center ml-2">
+                <div class="audio-progress h-full bg-[#5A6E75] w-0 transition-all duration-200"></div>
+              </div>
+            </div>
+            <span class="block text-[10px] text-[#8D8277] mt-1">融媒体音频组件演示（匿名变声示意 · 正式上线时替换采访剪辑）</span>
+          </div>
+        </div>
+      </div>
+
+      <p>2003年出生的张禾，童年是在天津郊区一间破旧平房里度过的。她的父母在天津干了很多年管道疏通工作，早出晚归。在天津北辰区上小学时，班上有三十个同学，只有六个是本地人。可哪怕只有这六个人，也足以让年幼的她敏锐地察觉到无形的鸿沟。“从他们的衣食住行看起来，他们的家境比我们要好很多。他们穿得很干净，鞋子很干净，头发梳得也很干净。他们课后补课更多，成绩也相对更好一些。”</p>
+      <p>那时，她有一个关系还不错的本地同学，家里住着豪华别墅，每天父亲开车接送上下学。直到高中，张禾家里才终于买了第一辆车。“那个时候我是很开心的，终于可以有车了。以前回外婆家都骑电瓶车，冬天那么冷。”她算了算时间，轻声感叹，“这么一个差距，要用将近十年才弥补。”</p>
+      <p>比物质上的窘迫更深地刻进骨子里的，是情感上的荒芜。张禾记得，小时候母亲一闲下来，就会去隔壁亲戚家看电视，亲戚家也有一个女儿。“我就跟她说，她究竟是我的妈妈还是别人的妈妈，怎么天天往别人家里跑？”母亲只回答了一句，“看别人家的电视不要钱。”</p>
+      <p>“然后我就天天一个人待在家里，”张禾说，“钱也很奢侈，爱也很奢侈。”</p>
+      <p>在这样的亲子关系里，委屈与体谅往往交织在一起。张禾同样记得，幼儿园时有一次发高烧，是母亲骑着电瓶车送她去的医院。她也深知父母是苦惯了、节俭惯了的人，为了省钱，宁愿坐一晚上的硬座慢车。正因为明白父母的不容易，怨怼才无处安放，只能一点点咽回肚子里。</p>
+      <p>这种把渴望藏起来、用懂事去消化失落的习惯，在更年幼的孩子身上也已显露出来。</p>
+      <p>花园关小学的小琪已经不在意过生日时父母是否在身边，“只要我身边的人惦记就行，现在已经很幸福。哪怕考了全班第一，兴冲冲告诉爷爷奶奶，换来的也只有一句‘考得挺好，别骄傲’。”</p>
+      <p>在武汉，小满早已不得不接受母亲离开这个家，也接受了母亲把更多的钱和爱分给重组家庭的两个弟弟。聊起读了六年的春苗小学，她心里最温暖的记忆，竟然是每天在操场上捡树叶。那本是一件带着惩罚意味的事，老师要求他们包干操场落叶，捡不到一百片不能上楼，也别想喝水。“但我就感觉这件事特别的温暖，”小满说，“因为捡树叶那个时刻，我还可以跟我闺蜜说说话，被要求去扫厕所的时候就不行。”</p>
+      <p>在缺少关爱的成长环境里，孩子们本能地抓紧了一切微小的暖意，以此对抗漫长的孤单。过去，这种孤独与委屈大多只能靠孩子自己消化。如今，国家政策和地方公益项目正开始主动介入，在校园里直接回应流动儿童的心理与情感需求。</p>
+      <p>2024年9月，“可爱的你”双赋能计划落地武汉东亭学校小学部，由湖北省慈善总会申报、博世中国慈善中心资助、街道社工站执行，服务该公办“兜底”校占比较高的流动儿童。团队将称谓由缺乏法定定义的“随迁子女”改为“流动儿童”，该称谓源自2024年民政部等21部门《加强流动儿童关爱保护行动方案》。作为国家首个专项政策，它将跨县域异地居住满六个月、不满16周岁的未成年人纳入法定监测与关爱体系，推动社会关注从“一张课桌”延伸至心理与全面成长。</p>
+
+      <figure class="my-8 reveal">
+        <img src="images/05_dongting_plan.jpg" alt="可爱的你心理加慈善双赋能计划流程图" class="lightbox-trigger w-full max-w-md mx-auto block h-auto rounded-xl border border-[#DFD5C3] shadow-sm cursor-zoom-in" />
+        <figcaption class="text-center text-xs text-[#665E56] mt-2.5">“可爱的你”心理+慈善双赋能计划示意图</figcaption>
+      </figure>
+
+      <p>肖老师记得，玩土社团课最初挑选了不少在班里让老师头疼的孩子。“有些孩子在班上可能因为成绩、性格多种原因，是不被看见的。但在玩土课上，他反而是被看见了。”期末总结分享会上，一位十一二岁孩子的家长当场流下了眼泪，过去他一直以为自己孩子有心理问题，直到看见孩子在泥土里专注自信的样子，才明白自己的孩子其实是个正常的普通孩子。</p>
+      <p>在实际执行中，社区和学校始终没有把流动儿童和本地孩子区分开。肖老师反复强调“不搞特殊化”，不是所有流动儿童都是有问题的，他们最迫切需要的，是一个不特殊看待流动儿童和留守儿童的社会氛围。“我们首先就是要不把他们当外地人，不管他们说话带不带口音，也不管父母是做什么工作的。他们最大的需求，就是在学校里面能开开心心、无忧无虑的。”</p>
+    </section>
+
+    <!-- Epilogue -->
+    <section id="epilogue" class="pt-12 prose-body">
+      <div class="text-center mb-9">
+        <span class="chapter-badge text-xs font-bold text-[#B5583F] block mb-1">尾声.</span>
+        <h2 class="font-serif-cn text-2xl sm:text-3xl font-bold text-[#1F1D1B]">无人托底的成长</h2>
+      </div>
+
+      <p>张禾在小学毕业后被送回了老家。天津规定，没有本市常住户口或蓝印户口的应届初中毕业生，只能报考高职和各类中职，不能报考普通高中。而蓝印户口（一种过渡性户籍，持有者可享部分市民待遇，满足要求后可转正式户籍，现已全面取消）已于2014年6月1日停止办理，留在天津就上不了普通高中。张禾不得不独自转回江西老家读书，从随迁子女一夜之间变成了留守儿童。</p>
+      <p>在完全陌生的老家校园里，她独自适应环境，经历了成绩的大滑坡。可早早习惯自己扛事的她，甚至从未向远在天津的父母提起过。“说了也不会改变现状，我觉得就没有必要再说了。”</p>
+      <p>后来，她硬是靠自己的努力一路考回天津，在那里读完了本科和研究生，又申请了一年的留学，如今孤身在日本生活。从世俗意义上看，她已经成功“破土”，走出了郊区那间破旧平房。可童年留下的裂痕，依然横亘在她与父母之间。“我现在只适合跟我父母偶尔见一见，不能够在一起久居，”张禾说，“时间待长了，我会感觉很窒息。”</p>
+      <p>她把对这种亲子关系的感受总结为“痛苦，没有人托底。”</p>
+      <p>如果现在能为当年的自己做一件事，张禾想给自己一个温暖的房间，“有空调、可以让冬天不那么冷，还要有可以洗澡的浴室”。</p>
+      <p>小时候，她没有自己的房间，所谓的家只是“堆满家具和工具的狭小空间”。</p>
+      <p>“学校是有暖气的，家里没有，”张禾说，“当你从温暖的学校里面回到家，打开书包，你发现你里面的书本夹层还留着教室的余温，是暖暖的。但是当你把书拿出来的时候，就是一片冰凉。”</p>
+
+      <!-- Interactive Warmth Triptych Experience -->
+      <section id="warmthBox" class="my-9 rounded-2xl border border-[#DDD2C0] p-5 sm:p-6 shadow-sm transition-colors duration-500 reveal" style="background-color: #FAF1E2;">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-[#B5583F] font-semibold">交互分镜 · 书包里的余温</span>
+            <h3 class="font-serif-cn text-lg font-bold text-[#1F1D1B]">拖动滑块，感受从教室到平房的温差</h3>
+          </div>
+          <span id="tempBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-[#D98A4E]/20 text-[#9B5422] self-start">
+            暖气教室 · 22°C
+          </span>
+        </div>
+
+        <img src="images/06_warmth_triptych.jpg" alt="书包里的余温三格水彩连环画" class="lightbox-trigger w-full max-w-md mx-auto block h-auto rounded-xl border border-[#DFD5C3] shadow-sm cursor-zoom-in mb-4" />
+
+        <div class="space-y-2.5">
+          <input id="warmthSlider" type="range" min="0" max="100" value="15" class="warmth-slider w-full" aria-label="感受从暖气教室到冬夜平房的温差滑块" />
+          <div class="flex justify-between text-[11px] text-[#665E56]">
+            <span>暖气教室（22°C）</span>
+            <span>书本夹层余温（14°C）</span>
+            <span>手抽出来一片冰凉（2°C）</span>
+          </div>
+          <p id="warmthCaption" class="!mb-0 !text-sm font-serif-cn text-[#3B342E] pt-1">
+            放学铃响前，教室窗下的铁暖气还在发出轻微的嗡鸣，书本被捂得暖融融的。
+          </p>
+        </div>
+      </section>
+
+      <p>过去三十年，乡村小学的硬件设施不断完善，城市里的简易学校陆续退场，公办学校的教室向随迁子女敞开了大门，但制造留守与流动困境的土壤并没有彻底改变。</p>
+      <p>当父辈们依然被困在生存的底线上奔忙，当阶层的落差与情感的荒芜难以靠一纸学籍政策填平。从尘土里勉力破土的春苗，或许走出了故乡，或许留在了城里，但要真正拥有一个温暖的房间，前方的路依然漫长。</p>
+      <p class="!text-sm text-[#665E56]">（应受访者要求，小祥、小琪、小满、张禾均为化名。）</p>
+    </section>
+
+    <!-- Interactive Anonymous Message Wall -->
+    <section id="wall" class="mt-14 pt-10 border-t border-[#DFD5C3]">
+      <div class="text-center mb-7">
+        <span class="text-xs uppercase tracking-[0.2em] text-[#B5583F] font-semibold">文末共鸣互动</span>
+        <h2 class="font-serif-cn text-2xl font-bold text-[#1F1D1B] mt-1">如果回到童年，你想给自己留一间怎样的房？</h2>
+        <p class="text-xs sm:text-sm text-[#665E56] mt-2">写下一句给童年自己的话，或留下一段关于留守与流动的记忆</p>
+      </div>
+
+      <form id="wallForm" class="bg-[#FFFDF9] border border-[#DDD2C0] rounded-2xl p-5 shadow-sm mb-6">
+        <div class="flex flex-wrap gap-2 mb-3" id="wallTagGroup">
+          <button type="button" data-tag="留守经历" class="wall-tag-btn px-3 py-1 rounded-full text-xs bg-[#B5583F] text-white transition">留守经历</button>
+          <button type="button" data-tag="流动经历" class="wall-tag-btn px-3 py-1 rounded-full text-xs bg-[#EFE8DB] text-[#5C544D] hover:bg-[#EBD8CE] transition">流动经历</button>
+          <button type="button" data-tag="致童年的自己" class="wall-tag-btn px-3 py-1 rounded-full text-xs bg-[#EFE8DB] text-[#5C544D] hover:bg-[#EBD8CE] transition">致童年的自己</button>
+        </div>
+        <textarea id="wallInput" rows="3" maxlength="140" placeholder="例如：想给十岁的自己装一盏亮一点的台灯，告诉她考不好也没关系……" class="w-full rounded-xl border border-[#DFD5C3] bg-[#FAF7F1] p-3 text-sm text-[#262422] focus:outline-none focus:border-[#B5583F] resize-none"></textarea>
+        <div class="flex items-center justify-between mt-3">
+          <span id="wallCharCount" class="text-xs text-[#8D8277]">0 / 140</span>
+          <div class="flex items-center gap-2">
+            <span id="wallToast" class="text-xs text-[#B5583F] opacity-0 transition-opacity duration-300">已贴上留言墙</span>
+            <button type="submit" class="px-4 py-2 rounded-full bg-[#B5583F] hover:bg-[#9C4933] text-white text-xs font-medium transition">
+              贴上留言墙
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div id="wallGrid" class="grid sm:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- References -->
+    <footer class="mt-14 pt-8 border-t border-[#DFD5C3] text-xs text-[#665E56] leading-relaxed">
+      <h3 class="font-serif-cn text-sm font-bold text-[#262422] mb-3">参考资料</h3>
+      <ol class="space-y-1.5 list-none pl-0">
+        <li>[1] 国家统计局,联合国儿童基金会,联合国人口基金.2020年中国儿童人口状况：事实与数据.2023年4月19日.</li>
+        <li>[2] 国家统计局.2025年农民工监测调查报告.2026年4月30日.</li>
+        <li>[3] 国务院.国务院关于基础教育改革与发展的决定(国发〔2001〕21号).2001年5月29日.</li>
+        <li>[4] 全国人民代表大会常务委员会.中华人民共和国义务教育法(中华人民共和国主席令第五十二号).2006年6月29日.</li>
+        <li>[5] 国务院新闻办公室,中华人民共和国教育部.“高质量完成‘十四五’规划”系列主题新闻发布会(介绍“十四五”时期加快建设教育强国进展成效).2025年9月23日.</li>
+        <li>[6] 民政部等21部门.关于印发《加强流动儿童关爱保护行动方案》的通知(民发〔2024〕35号).2024年8月16日.</li>
+        <li>[7] 天津市人民政府办公厅.天津市人民政府办公厅关于停止办理蓝印户口的通知(津政办发〔2014〕41号).2014年4月18日.</li>
+      </ol>
+    </footer>
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-5xl w-full flex flex-col items-center">
+      <button id="lightboxClose" type="button" class="self-end mb-2 px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs transition">关闭 ✕</button>
+      <img id="lightboxImg" src="" alt="大图预览" class="max-h-[82vh] w-auto max-w-full rounded-xl shadow-2xl" />
+      <p id="lightboxCaption" class="text-white/80 text-xs mt-3 text-center"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Reading Progress & Mobile Menu
+      const progressBar = document.getElementById('progressBar');
+      const progressLabel = document.getElementById('progressLabel');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      function updateProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+        progressBar.style.width = pct + '%';
+        progressLabel.textContent = pct + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      mobileMenuBtn.addEventListener('click', function () {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileMenu.classList.add('hidden');
+        });
+      });
+
+      // 2. Scroll Reveal Observer
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(function (el) { obs.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('visible'); });
+      }
+
+      // 3. Phone Sketch Replay
+      const phoneSketchWrap = document.getElementById('phoneSketchWrap');
+      const replaySketchBtn = document.getElementById('replaySketchBtn');
+      replaySketchBtn.addEventListener('click', function () {
+        phoneSketchWrap.classList.remove('sketch-active');
+        void phoneSketchWrap.offsetWidth;
+        setTimeout(function () {
+          phoneSketchWrap.classList.add('sketch-active');
+        }, 60);
+      });
+
+      // 4. D3 + TopoJSON Migration Map (Verified Real Coordinates)
+      const places = [
+        { id: 'xixia', name: '河南西峡', sub: '花园关小学 · 小祥', coords: [111.48, 33.30], routes: ['all', 'xiaoxiang'] },
+        { id: 'lhasa', name: '西藏高原', sub: '海拔4000米工厂 · 小祥父亲', coords: [91.10, 29.60], routes: ['all', 'xiaoxiang'] },
+        { id: 'wuhan', name: '湖北武汉', sub: '春苗学校 / 东亭学校 / 郭茨口 · 小满', coords: [114.30, 30.58], routes: ['all', 'xiaoman'] },
+        { id: 'tianjin', name: '天津北辰', sub: '郊区平房与小学 · 张禾', coords: [117.13, 39.22], routes: ['all', 'zhanghe'] },
+        { id: 'jiangxi', name: '江西老家', sub: '初一因政策转回 · 张禾', coords: [115.89, 28.68], routes: ['all', 'zhanghe'] },
+        { id: 'nagasaki', name: '日本长崎', sub: '23岁留学深夜连线 · 张禾', coords: [129.88, 32.75], routes: ['all', 'zhanghe'] }
+      ];
+
+      const routesData = [
+        { id: 'xiaoxiang', from: [111.48, 33.30], to: [91.10, 29.60], color: '#B5583F', label: '小祥：留守西峡村小，父亲常年在西藏海拔四千多米工厂打工，一年仅过年团聚一次，暑假赴藏帮工。' },
+        { id: 'xiaoman', from: [115.20, 29.83], to: [114.30, 30.58], color: '#C88B4B', label: '小满：六岁从湖北阳新随父母来到武汉，就读春苗小学六年，毕业后分流公办初中，在归属感中徘徊。' },
+        { id: 'zhanghe1', group: 'zhanghe', from: [117.13, 39.22], to: [115.89, 28.68], color: '#5A6E75', label: '' },
+        { id: 'zhanghe2', group: 'zhanghe', from: [115.89, 28.68], to: [117.13, 39.22], color: '#5A6E75', label: '' },
+        { id: 'zhanghe3', group: 'zhanghe', from: [117.13, 39.22], to: [129.88, 32.75], color: '#5A6E75', label: '张禾：小学随迁天津北辰，因2014年停办蓝印户口与异地中考政策，初一转回江西变留守儿童，后考回天津读本硕、赴日本长崎留学。' }
+      ];
+
+      const routeDescriptions = {
+        all: '全览视图：四个孩子的成长轨迹横跨中国中西部山区、中部省会、华北直辖市乃至东亚海岸，勾勒出 1.38 亿受人口流动影响儿童的真实距离。',
+        xiaoxiang: '小祥（河南西峡 ↔ 西藏高原）：留在伏牛山南麓的花园关村小，父亲跨省奔赴西藏海拔四千多米的工厂，一年只在腊月团聚一次。',
+        xiaoman: '小满（湖北阳新 → 湖北武汉）：六岁进城随迁，在春苗学校读完六年小学，见证了这所民工子弟学校从人满为患到小学部关停。',
+        zhanghe: '张禾（天津北辰 → 江西老家 → 天津 → 日本长崎）：因户籍与中考门槛从随迁一夜变为留守，虽靠自己“破土”远赴海外，童年的裂痕仍难以弥合。'
+      };
+
+      const mapSvg = d3.select('#migrationMap');
+      const mapLoading = document.getElementById('mapLoading');
+      const mapStoryCard = document.getElementById('mapStoryCard');
+      let mapReady = false;
+      let activeRoute = 'all';
+      let mapProjection = null;
+      let gRoutes = null;
+      let gNodes = null;
+
+      async function initMap() {
+        try {
+          const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+          if (!res.ok) throw new Error('Map atlas load failed');
+          const world = await res.json();
+          const countries = topojson.feature(world, world.objects.countries);
+
+          mapSvg.attr('viewBox', '0 0 760 360');
+          mapProjection = d3.geoMercator()
+            .center([110, 34])
+            .scale(690)
+            .translate([380, 185]);
+          const path = d3.geoPath().projection(mapProjection);
+
+          mapSvg.append('g')
+            .selectAll('path')
+            .data(countries.features)
+            .join('path')
+            .attr('d', path)
+            .attr('fill', function (d) { return d.id === '156' ? '#EAE1D0' : '#F2ECE0'; })
+            .attr('stroke', '#CFC2AC')
+            .attr('stroke-width', 0.8);
+
+          gRoutes = mapSvg.append('g');
+          gNodes = mapSvg.append('g');
+          mapLoading.classList.add('hidden');
+          mapReady = true;
+          renderMapRoute('all');
+        } catch (err) {
+          mapLoading.textContent = '地图底图加载受限，请直接点击上方按钮切换查看人物流动轨迹。';
+        }
+      }
+
+      function curvedArc(p1, p2, bend) {
+        const dx = p2[0] - p1[0];
+        const dy = p2[1] - p1[1];
+        const mx = (p1[0] + p2[0]) / 2 - dy * bend;
+        const my = (p1[1] + p2[1]) / 2 + dx * bend;
+        return 'M' + p1[0] + ',' + p1[1] + ' Q' + mx + ',' + my + ' ' + p2[0] + ',' + p2[1];
+      }
+
+      function renderMapRoute(routeKey) {
+        activeRoute = routeKey;
+        mapStoryCard.textContent = routeDescriptions[routeKey] || routeDescriptions.all;
+        document.querySelectorAll('.map-route-btn').forEach(function (btn) {
+          const isAct = btn.dataset.route === routeKey;
+          btn.className = 'map-route-btn px-3 py-1 rounded-full text-xs font-medium transition ' +
+            (isAct ? 'bg-[#B5583F] text-white' : 'bg-[#EFE8DB] text-[#4A433C] hover:bg-[#EBD8CE]');
+        });
+        if (!mapReady) return;
+
+        gRoutes.selectAll('*').remove();
+        gNodes.selectAll('*').remove();
+
+        const visibleRoutes = routesData.filter(function (r) {
+          if (routeKey === 'all') return true;
+          return r.id === routeKey || r.group === routeKey;
+        });
+
+        visibleRoutes.forEach(function (r, i) {
+          const p1 = mapProjection(r.from);
+          const p2 = mapProjection(r.to);
+          const bend = r.id === 'zhanghe2' ? -0.18 : 0.16;
+          gRoutes.append('path')
+            .attr('d', curvedArc(p1, p2, bend))
+            .attr('fill', 'none')
+            .attr('stroke', r.color)
+            .attr('stroke-width', 2.4)
+            .attr('stroke-dasharray', '6 4')
+            .attr('opacity', 0.85);
+        });
+
+        places.forEach(function (pl) {
+          const pt = mapProjection(pl.coords);
+          const highlighted = routeKey === 'all' || pl.routes.indexOf(routeKey) !== -1;
+          const g = gNodes.append('g')
+            .style('cursor', 'pointer')
+            .attr('opacity', highlighted ? 1 : 0.25)
+            .on('click', function () {
+              mapStoryCard.textContent = pl.name + '（' + pl.sub + '）';
+            });
+
+          g.append('circle')
+            .attr('cx', pt[0])
+            .attr('cy', pt[1])
+            .attr('r', highlighted ? 5.5 : 3.5)
+            .attr('fill', '#B5583F')
+            .attr('stroke', '#FFFDF9')
+            .attr('stroke-width', 2);
+
+          g.append('text')
+            .attr('x', pt[0] + 8)
+            .attr('y', pt[1] + 4)
+            .attr('font-size', '11px')
+            .attr('font-weight', '600')
+            .attr('fill', '#262422')
+            .text(pl.name);
+        });
+      }
+
+      document.querySelectorAll('.map-route-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderMapRoute(btn.dataset.route);
+        });
+      });
+      initMap();
+
+      // 5. Interactive Survival Choice Card (Chapter 02)
+      const choiceData = {
+        stay: [
+          { title: '经济账', body: '老家读书花销低，吃穿不用跟城里攀比；父母在武汉打零工攒钱更现实，种田连看病买药的钱都存不下。' },
+          { title: '照护与学籍', body: '交由年迈的爷爷奶奶照顾，避免“往外转好转、往老家转难”的学籍折返风险。' },
+          { title: '隐性代价', body: '一年仅团聚一两次，电话里只问成绩；孩子过早成人化，甚至像张阿姨儿子一样与父亲“没有感情”。' }
+        ],
+        city: [
+          { title: '经济账', body: '王阿姨坦言“在武汉读不起书”，房租、伙食与隐性攀比压力叠加，凌晨四点半等活未必能兜住开支。' },
+          { title: '照护与学籍', body: '虽有“两为主”政策与公办学位，但父母早出晚归难以辅导作业；且面临异地中考与户籍门槛（如张禾被迫回原籍）。' },
+          { title: '隐性代价', body: '进城不等于团圆：小满在城里独自放学、初三每天给父兄炒菜；张禾在破旧平房里直面清晰的阶层落差。' }
+        ]
+      };
+
+      const choiceStayBtn = document.getElementById('choiceStayBtn');
+      const choiceCityBtn = document.getElementById('choiceCityBtn');
+      const choicePanel = document.getElementById('choicePanel');
+
+      function renderChoice(mode) {
+        const isStay = mode === 'stay';
+        choiceStayBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium transition ' + (isStay ? 'bg-[#B5583F] text-white' : 'text-[#5C544D] hover:text-[#262422]');
+        choiceCityBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium transition ' + (!isStay ? 'bg-[#5A6E75] text-white' : 'text-[#5C544D] hover:text-[#262422]');
+        choicePanel.innerHTML = choiceData[mode].map(function (item) {
+          return '<div class="p-3.5 rounded-xl bg-[#F8F4EC] border border-[#E6DDD0]">' +
+            '<div class="font-semibold text-[#B5583F] mb-1.5">' + item.title + '</div>' +
+            '<p class="!mb-0 !text-xs !leading-relaxed text-[#3F3934]">' + item.body + '</p>' +
+            '</div>';
+        }).join('');
+      }
+      choiceStayBtn.addEventListener('click', function () { renderChoice('stay'); });
+      choiceCityBtn.addEventListener('click', function () { renderChoice('city'); });
+      renderChoice('stay');
+
+      // 6. Audio Quote Cards (Simulated Web Audio Ambient + Real Progress State)
+      let currentAudioCard = null;
+      let audioTimer = null;
+      let audioCtx = null;
+      let audioOsc = null;
+      let audioGain = null;
+
+      function stopCurrentAudio() {
+        if (audioTimer) {
+          clearInterval(audioTimer);
+          audioTimer = null;
+        }
+        if (audioOsc) {
+          try { audioOsc.stop(); } catch (e) {}
+          audioOsc = null;
+        }
+        if (currentAudioCard) {
+          currentAudioCard.classList.remove('audio-playing');
+          currentAudioCard.querySelector('.play-icon').textContent = '▶';
+          currentAudioCard = null;
+        }
+      }
+
+      function startSoftAmbient(freq) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          audioOsc = audioCtx.createOscillator();
+          audioGain = audioCtx.createGain();
+          audioOsc.type = 'sine';
+          audioOsc.frequency.value = freq;
+          audioGain.gain.value = 0.015;
+          audioOsc.connect(audioGain);
+          audioGain.connect(audioCtx.destination);
+          audioOsc.start();
+        } catch (e) {}
+      }
+
+      function formatSec(s) {
+        const m = Math.floor(s / 60);
+        const r = Math.floor(s % 60);
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      document.querySelectorAll('.audio-card').forEach(function (card) {
+        const btn = card.querySelector('.audio-play-btn');
+        const timeEl = card.querySelector('.audio-time');
+        const progEl = card.querySelector('.audio-progress');
+        const duration = parseInt(card.dataset.duration || '15', 10);
+        let elapsed = 0;
+
+        btn.addEventListener('click', function () {
+          if (currentAudioCard === card) {
+            stopCurrentAudio();
+            return;
+          }
+          stopCurrentAudio();
+          currentAudioCard = card;
+          if (elapsed >= duration) elapsed = 0;
+          card.classList.add('audio-playing');
+          card.querySelector('.play-icon').textContent = '❚❚';
+          const freq = card.dataset.audioId === 'nagasaki' ? 196 : (card.dataset.audioId === 'guocikou' ? 220 : 246);
+          startSoftAmbient(freq);
+
+          audioTimer = setInterval(function () {
+            elapsed += 0.25;
+            if (elapsed >= duration) {
+              elapsed = duration;
+              progEl.style.width = '100%';
+              timeEl.textContent = formatSec(duration) + ' / ' + formatSec(duration);
+              stopCurrentAudio();
+              elapsed = 0;
+              return;
+            }
+            progEl.style.width = ((elapsed / duration) * 100).toFixed(1) + '%';
+            timeEl.textContent = formatSec(elapsed) + ' / ' + formatSec(duration);
+          }, 250);
+        });
+      });
+
+      // 7. Epilogue "书包里的余温" Interactive Temperature Slider
+      const warmthSlider = document.getElementById('warmthSlider');
+      const warmthBox = document.getElementById('warmthBox');
+      const tempBadge = document.getElementById('tempBadge');
+      const warmthCaption = document.getElementById('warmthCaption');
+
+      function updateWarmth() {
+        const val = parseInt(warmthSlider.value, 10);
+        const temp = Math.round(22 - (val / 100) * 20);
+        if (val < 35) {
+          warmthBox.style.backgroundColor = '#FAF1E2';
+          tempBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-[#D98A4E]/20 text-[#9B5422] self-start';
+          tempBadge.textContent = '暖气教室 · ' + temp + '°C';
+          warmthCaption.textContent = '放学铃响前，教室窗下的铁暖气还在发出轻微的嗡鸣，书本被捂得暖融融的。';
+        } else if (val < 72) {
+          warmthBox.style.backgroundColor = '#EFECE6';
+          tempBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-[#C8A27A]/25 text-[#6D5236] self-start';
+          tempBadge.textContent = '书本夹层余温 · ' + temp + '°C';
+          warmthCaption.textContent = '推开天津郊区没有暖气的平房门，把冻红的手伸进书包，书页夹层里还留着一点教室带回来的余温。';
+        } else {
+          warmthBox.style.backgroundColor = '#E6ECEF';
+          tempBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-[#5A6E75]/20 text-[#3E5057] self-start';
+          tempBadge.textContent = '冬夜平房冰凉 · ' + temp + '°C';
+          warmthCaption.textContent = '可当你把书从书包里拿出来的那一刻，周围立刻是一片冰凉。没有人托底，也没有属于自己的暖气房。';
+        }
+      }
+      warmthSlider.addEventListener('input', updateWarmth);
+      updateWarmth();
+
+      // 8. Anonymous Message Wall (in-memory + try/catch localStorage)
+      const STORAGE_KEY = 'chunmiao_wall_notes_v1';
+      const defaultNotes = [
+        { tag: '留守经历', text: '小时候每次父母过完年走，我都故意睡懒觉不起来送，假装他们只是去镇上赶集。想给当年的自己一个不用硬撑的拥抱。', time: '精选读者留言' },
+        { tag: '流动经历', text: '初二因为学籍转回老家县中，口音和进度全都格格不入。书包夹层的余温那句话，瞬间把我拉回了十年前的冬天。', time: '精选读者留言' },
+        { tag: '致童年的自己', text: '想给十岁的自己留一间带独立书桌的小屋子，有一盏暖黄色的台灯，写作业不会的时候有人在旁边轻声讲一遍。', time: '精选读者留言' }
+      ];
+
+      let notes = defaultNotes.slice();
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) notes = parsed;
+        }
+      } catch (e) {}
+
+      let selectedTag = '留守经历';
+      const wallGrid = document.getElementById('wallGrid');
+      const wallForm = document.getElementById('wallForm');
+      const wallInput = document.getElementById('wallInput');
+      const wallCharCount = document.getElementById('wallCharCount');
+      const wallToast = document.getElementById('wallToast');
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderWall() {
+        wallGrid.innerHTML = notes.map(function (n) {
+          return '<div class="bg-[#FFFDF9] border border-[#E3D9C8] rounded-xl p-4 shadow-sm flex flex-col justify-between">' +
+            '<p class="font-serif-cn text-sm text-[#2B2825] leading-relaxed mb-3">' + escapeHtml(n.text) + '</p>' +
+            '<div class="flex items-center justify-between text-[11px] text-[#8D8277]">' +
+            '<span class="px-2 py-0.5 rounded-full bg-[#EFE8DB] text-[#B5583F] font-medium">' + escapeHtml(n.tag) + '</span>' +
+            '<span>' + escapeHtml(n.time) + '</span>' +
+            '</div></div>';
+        }).join('');
+      }
+
+      document.querySelectorAll('.wall-tag-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedTag = btn.dataset.tag;
+          document.querySelectorAll('.wall-tag-btn').forEach(function (b) {
+            const act = b.dataset.tag === selectedTag;
+            b.className = 'wall-tag-btn px-3 py-1 rounded-full text-xs transition ' +
+              (act ? 'bg-[#B5583F] text-white' : 'bg-[#EFE8DB] text-[#5C544D] hover:bg-[#EBD8CE]');
+          });
+        });
+      });
+
+      wallInput.addEventListener('input', function () {
+        wallCharCount.textContent = wallInput.value.length + ' / 140';
+      });
+
+      wallForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const val = wallInput.value.trim();
+        if (!val) return;
+        notes.unshift({ tag: selectedTag, text: val, time: '刚刚 · 匿名读者' });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes.slice(0, 20))); } catch (err) {}
+        wallInput.value = '';
+        wallCharCount.textContent = '0 / 140';
+        renderWall();
+        wallToast.classList.remove('opacity-0');
+        setTimeout(function () { wallToast.classList.add('opacity-0'); }, 2200);
+      });
+      renderWall();
+
+      // 9. Image Lightbox
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      document.querySelectorAll('.lightbox-trigger').forEach(function (img) {
+        img.addEventListener('click', function () {
+          lightboxImg.src = img.src;
+          lightboxCaption.textContent = img.alt || '';
+          lightboxModal.classList.remove('hidden');
+        });
+      });
+
+      function closeLightbox() {
+        lightboxModal.classList.add('hidden');
+      }
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightboxModal.addEventListener('click', function (e) {
+        if (e.target === lightboxModal) closeLightbox();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLightbox();
+      });
+    })();
+  </script>
+</body>
+</html>

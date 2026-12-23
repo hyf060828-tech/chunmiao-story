@@ -1,0 +1,6 @@
+将剪辑好的采访原声 MP3 放入此文件夹，例如：
+- mujiaya.mp3（木家垭小学原声切片）
+- guocikou.mp3（郭茨口劳务市场原声切片）
+- nagasaki.mp3（长崎深夜连线变声切片）
+
+放入后，在 index.html 中用 HTML5 <audio> 加载 audio/对应文件名.mp3 即可替换演示氛围音。
