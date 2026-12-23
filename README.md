@@ -1,25 +1,25 @@
-# 尘土里的春苗，勉力生长 · 融媒体专题网页
+# 尘土里的春苗，勉力生长 · 融媒体专题网页（最新版）
 
-已将正文网页与全部水彩插图拆分为清爽的静态工程结构，可直接上传至 GitHub 与同学协作，并一键部署到 GitHub Pages 或 Vercel。
+本工程包已将最新 16 页正文、6 张高清插图/实拍照片与 1 段真实采访原声 MP3 完整拆分，代码清爽轻量，可直接上传覆盖至 GitHub 仓库根目录并同步到 GitHub Pages。
 
 ## 目录结构
 
 ```
-chunmiao_web_project/
-├── index.html          # 专题网页主文件（已剥离 Base64，代码清爽易编辑）
-├── images/             # 全部 6 张高清水彩插图与竖屏大字图表
-│   ├── 01_children_data.jpg
-│   ├── 02_migrant_workers.jpg
-│   ├── 03_xiaoxiang_leaving.jpg
-│   ├── 04_chunmiao_timeline.jpg
-│   ├── 05_dongting_plan.jpg
-│   └── 06_warmth_triptych.jpg
-├── audio/              # 预留的真实采访原声 MP3 存放目录
-└── README.md           # 协作与上线说明
+├── index.html                   # 网页主文件（约 35 KB，清爽易改）
+├── images/                      # 全部 6 张纪实照片与竖屏大字水彩图表
+│   ├── 01_music_class.jpg       # 花园关小学音乐课实拍
+│   ├── 02_children_data.jpg     # 近半数中国儿童受人口流动影响（竖屏大字版）
+│   ├── 03_migrant_workers.jpg   # 2025年全国农民工总量（竖屏大字版）
+│   ├── 04_guocikou.jpg          # 清晨五点的郭茨口实拍
+│   ├── 05_chunmiao_timeline.jpg # 春苗学校三十年时间轴（竖屏大字版）
+│   └── 06_dongting_plan.jpg     # “可爱的你”双赋能计划（竖屏大字版）
+├── audio/
+│   └── buxiang.mp3              # 河南留守儿童真实采访原声（29秒）
+└── README.md
 ```
 
-## GitHub 两人协作 + 免费上线三步走
+## 更新现有 GitHub 仓库步骤
 
-1. **上传代码**：在 GitHub 新建一个仓库（Public），把本压缩包解压后的所有文件（`index.html`、`images/`、`audio/`、`README.md`）上传到仓库根目录。
-2. **邀请同学协作**：进入仓库页面顶部 **Settings → Collaborators → Add people**，输入同学的 GitHub 用户名发送邀请，对方接受后即可共同修改并提交。
-3. **开启免费公网网址（GitHub Pages）**：进入 **Settings → Pages**，在 **Build and deployment → Branch** 中选择 `main` 和 `/ (root)`，点击 **Save**。等待约 1—2 分钟刷新页面，即可获得一个免费网址，手机扫码可直接浏览竖屏效果。
+1. 在电脑上双击解压本压缩包，打开文件夹全选里面的 `index.html`、`images`、`audio`、`README.md`。
+2. 打开你现有的 GitHub 仓库（`chunmiao-story`），点击 **Add file → Upload files**，直接把这 4 样拖进虚线框覆盖上传，点击 **Commit changes**。
+3. 等待约 1 分钟刷新你的 GitHub Pages 网址，新版网页、实拍照片和真实采访音频就会自动生效。
