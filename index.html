@@ -785,6 +785,26 @@ html.narrative-motion .narrative-stage.photo-stage .scroll-photo-frame img{trans
 @media(prefers-reduced-motion:reduce){html.narrative-motion .narrative-stage{height:auto!important;}html.narrative-motion .narrative-stage > .feature,html.narrative-motion .narrative-stage > figure.report-photo.scroll-photo{position:relative!important;top:auto!important;}html.narrative-motion .narrative-stage .v3-stacked > div::before{transform:none!important;}html.narrative-motion .narrative-stage .v3-school-card,html.narrative-motion .narrative-stage .v3-project-card,html.narrative-motion .narrative-stage .v3-policy-steps>div,html.narrative-motion .narrative-stage .v3-worker-story,html.narrative-motion .narrative-stage .v3-worker-legend>div,html.narrative-motion .narrative-stage .v3-total strong,html.narrative-motion .narrative-stage .scroll-photo-frame img{opacity:1!important;transform:none!important;}html.narrative-motion .narrative-stage .v3-school-card,html.narrative-motion .narrative-stage .v3-project-card{outline:none!important;}html.narrative-motion .narrative-stage .dot-grid span,html.narrative-motion .narrative-stage .season-track div{transition:none!important;}}
 @media print{.narrative-stage{display:flow-root;height:auto!important;left:auto;width:100%;transform:none;margin:1.5rem 0;}.narrative-stage > .feature,.narrative-stage > figure.report-photo.scroll-photo{position:relative!important;top:auto!important;}.narrative-stage *{opacity:1!important;transform:none!important;outline:none!important;}.narrative-stage .v3-stacked>div::before{transform:none!important;}.narrative-stage .v3-stacked>div>span{color:inherit!important;}}
 </style>
+
+<style id="mobile-full-frame-cover">
+@media (max-width:780px), (orientation:portrait) and (max-width:1024px){
+  .cover-sequence,html.photo-motion .cover-sequence{height:auto;min-height:0;background:#292724;}
+  .cover.editorial-cover.immersive-cover,html.atmosphere-active .cover.editorial-cover.immersive-cover,html.photo-motion .cover.editorial-cover.immersive-cover{
+    position:relative;top:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;overflow:hidden;height:auto;min-height:100vh;min-height:100svh;padding:var(--cover-mobile-nav,59px) 0 0;background:#292724;
+  }
+  .immersive-cover .cover-visual{position:relative;inset:auto;flex:0 0 auto;width:100%;height:auto;max-width:none;margin:0;overflow:visible;line-height:0;}
+  .immersive-cover .cover-visual img{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:1706/1280;max-width:none;max-height:none;object-fit:contain;object-position:center;transform:none!important;will-change:auto!important;opacity:1;}
+  .immersive-cover .cover-shade{display:none;}
+  .immersive-cover .cover-visual figcaption{position:static;display:block;line-height:1.45;padding:.62rem 1.35rem 0;margin:0;text-align:right;color:#d8cfc0;font-size:.69rem;text-shadow:none;}
+  .immersive-cover .cover-copy{display:flex;flex:1 0 auto;flex-direction:column;justify-content:center;align-self:stretch;width:100%;max-width:100%;min-width:0;margin:0;padding:clamp(1.5rem,5.4vh,3.1rem) 1.45rem clamp(2.8rem,7vh,4.7rem);transform:translate3d(0,var(--mobile-title-shift,0px),0);opacity:var(--mobile-title-opacity,1);will-change:transform;}
+  .immersive-cover h1{font-size:clamp(2.42rem,10vw,4.1rem);line-height:1.16;letter-spacing:-.045em;margin:0 0 1.15rem;max-width:none;color:#fffaf0;text-shadow:none;}
+  .immersive-cover .cover-deck{max-width:27em;line-height:1.75;font-size:clamp(.98rem,3.8vw,1.22rem);text-shadow:none;color:#eee6d9;}
+  .immersive-cover .cover-link{align-self:flex-start;margin-top:1.5rem;padding:.4rem 0;color:#fffaf0;border-color:#fffaf0aa;}
+}
+@media (max-width:780px) and (max-height:570px) and (orientation:landscape){.immersive-cover .cover-copy{padding:1.8rem 1.45rem 2.4rem;}}
+@media (prefers-reduced-motion:reduce){.immersive-cover .cover-copy{transform:none!important;opacity:1!important;will-change:auto!important;}}
+@media print{.cover.editorial-cover.immersive-cover,html.atmosphere-active .cover.editorial-cover.immersive-cover{min-height:0;padding:0;background:white;color:black;}.immersive-cover .cover-copy{padding:1rem 0;}.immersive-cover h1,.immersive-cover .cover-deck,.immersive-cover .cover-visual figcaption{color:black;}}
+</style>
 </head>
 <body class="antialiased selection:bg-[#EBD8CE] selection:text-[#262422]">
   <div id="storyAtmosphere" aria-hidden="true"></div>
@@ -1730,7 +1750,12 @@ html.narrative-motion .narrative-stage.photo-stage .scroll-photo-frame img{trans
     if(preference.matches)return;
     const vh=window.innerHeight||root.clientHeight;
     const box=stage.getBoundingClientRect();
+    const nav=document.querySelector('body > header');
+    if(nav)cover.style.setProperty('--cover-mobile-nav',Math.ceil(nav.getBoundingClientRect().height)+'px');
     if(box.bottom>=-100&&box.top<=vh){
+      const mobileProgress=clamp(-box.top/Math.max(220,vh*.6),0,1);
+      cover.style.setProperty('--mobile-title-shift',(-8*mobileProgress).toFixed(2)+'px');
+      cover.style.setProperty('--mobile-title-opacity',(1-.07*mobileProgress).toFixed(3));
       const distance=Math.max(1,stage.offsetHeight-cover.offsetHeight);
       const p=clamp(-box.top/distance,0,1);
       const exit=clamp((vh-box.bottom)/vh,0,1);
